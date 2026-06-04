@@ -1,42 +1,37 @@
-# practica1-frontend
+# TiendaVue — Frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Aplicación Vue.js para gestión de productos con autenticación, carrito de compras y subida de imágenes.
 
-## Recommended IDE Setup
+## Tecnologías
+- Vue 3 + Composition API
+- Vue Router 4
+- Pinia (estado global)
+- Axios (peticiones HTTP)
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Instalación
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Variables de entorno
+La API debe estar corriendo en `http://localhost:8000`
 
-```sh
-npm run build
-```
+## Vistas disponibles
+- `/` — Home con últimos productos
+- `/catalogo` — Catálogo con búsqueda en tiempo real
+- `/catalogo/:id` — Detalle de producto
+- `/carrito` — Carrito de compras
+- `/login` — Inicio de sesión
+- `/register` — Registro de usuario
+- `/admin` — Panel de administración (requiere autenticación)
+- `/admin/productos` — Gestión de productos con imágenes
+
+## Funcionalidades
+- CRUD completo de productos
+- Autenticación con tokens Sanctum
+- Carrito persistente en localStorage
+- Subida de imágenes de productos
+- Rutas protegidas con guards
+- Búsqueda en tiempo real

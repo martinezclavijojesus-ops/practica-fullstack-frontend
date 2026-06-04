@@ -20,6 +20,7 @@ const routes = [
       { path: 'productos', component: () => import('../views/admin/Productos.vue') },
     ]
   },
+  { path: '/carrito', component: () => import('../views/CartView.vue') },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFound.vue') },
 ]
 

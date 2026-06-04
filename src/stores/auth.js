@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
     token: localStorage.getItem('token') || null,
+    permisos: { crear: false, editar: false, eliminar: false },
   }),
 
   getters: {
@@ -22,6 +23,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = res.data.user
       localStorage.setItem('token', this.token)
       api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
+      await this.fetchUser()
     },
 
     async register(data) {
@@ -30,6 +32,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = res.data.user
       localStorage.setItem('token', this.token)
       api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
+      await this.fetchUser()
     },
 
     async logout() {
@@ -38,6 +41,7 @@ export const useAuthStore = defineStore('auth', {
       })
       this.token = null
       this.user = null
+      this.permisos = { crear: false, editar: false, eliminar: false }
       localStorage.removeItem('token')
     },
 
@@ -47,9 +51,11 @@ export const useAuthStore = defineStore('auth', {
           headers: { Authorization: `Bearer ${this.token}` }
         })
         this.user = res.data
+        this.permisos = res.data.permisos
       } catch (e) {
         this.token = null
         this.user = null
+        this.permisos = { crear: false, editar: false, eliminar: false }
         localStorage.removeItem('token')
       }
     },
