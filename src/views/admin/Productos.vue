@@ -71,12 +71,21 @@
         </tr>
       </tbody>
     </table>
+
+    <!-- Paginación -->
+    <div class="paginacion" v-if="meta.last_page > 1">
+      <button @click="cambiarPagina(1)" :disabled="meta.current_page === 1">«</button>
+      <button @click="cambiarPagina(meta.current_page - 1)" :disabled="meta.current_page === 1">‹</button>
+      <span class="info">Página {{ meta.current_page }} de {{ meta.last_page }} ({{ meta.total }} productos)</span>
+      <button @click="cambiarPagina(meta.current_page + 1)" :disabled="meta.current_page === meta.last_page">›</button>
+      <button @click="cambiarPagina(meta.last_page)" :disabled="meta.current_page === meta.last_page">»</button>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getProductos, deleteProducto } from '../../services/productoService'
+import { deleteProducto } from '../../services/productoService'
 import { useAuthStore } from '../../stores/auth'
 import axios from 'axios'
 
@@ -89,13 +98,24 @@ const editando = ref(false)
 const cargando = ref(false)
 const imagen = ref(null)
 const preview = ref(null)
+const paginaActual = ref(1)
+const meta = ref({ current_page: 1, last_page: 1, total: 0 })
 const form = ref({ id: null, nombre: '', descripcion: '', precio: '', stock: '', categoria_id: '' })
 
 const token = localStorage.getItem('token')
 
-const cargar = async () => {
-  const res = await getProductos()
-  productos.value = res.data
+const cargar = async (pagina = 1) => {
+  const res = await axios.get(`http://localhost:8000/api/productos`, {
+    params: { page: pagina, por_pagina: 15 },
+    headers: { Authorization: `Bearer ${token}` }
+  })
+  productos.value = res.data.data
+  meta.value = res.data.meta
+  paginaActual.value = pagina
+}
+
+const cambiarPagina = (pagina) => {
+  cargar(pagina)
 }
 
 const cargarCategorias = async () => {
@@ -124,28 +144,26 @@ const guardar = async () => {
 
     if (editando.value) {
       await axios.post(`http://localhost:8000/api/productos/${form.value.id}?_method=PUT`, fd, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`
-        }
+        headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${token}` }
       })
       mensaje.value = 'Producto actualizado'
     } else {
       await axios.post('http://localhost:8000/api/productos', fd, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`
-        }
+        headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${token}` }
       })
       mensaje.value = 'Producto creado'
     }
 
     setTimeout(() => mensaje.value = '', 3000)
     cancelar()
-    cargar()
+    cargar(paginaActual.value)
   } catch (e) {
-    error.value = 'Error al guardar el producto'
-    setTimeout(() => error.value = '', 3000)
+    if (e.response?.status === 422) {
+      error.value = Object.values(e.response.data.errors).flat().join(' | ')
+    } else {
+      error.value = 'Error al guardar el producto'
+    }
+    setTimeout(() => error.value = '', 5000)
   } finally {
     cargando.value = false
   }
@@ -169,7 +187,7 @@ const eliminar = async (id) => {
     await deleteProducto(id)
     mensaje.value = 'Producto eliminado'
     setTimeout(() => mensaje.value = '', 3000)
-    cargar()
+    cargar(paginaActual.value)
   }
 }
 
@@ -199,4 +217,9 @@ td { padding: 12px; border-bottom: 1px solid #333; color: #ddd; }
 button { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; background: #2196F3; color: white; margin-right: 4px; }
 .btn-delete { background: #e74c3c; }
 .btn-ver { background: #4CAF50; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 14px; }
+.paginacion { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 32px; }
+.paginacion button { padding: 8px 14px; background: #16213e; color: white; border: 1px solid #444; border-radius: 6px; cursor: pointer; font-size: 16px; }
+.paginacion button:disabled { opacity: 0.4; cursor: not-allowed; }
+.paginacion button:hover:not(:disabled) { background: #4CAF50; }
+.info { color: #aaa; padding: 0 16px; font-size: 14px; }
 </style>
